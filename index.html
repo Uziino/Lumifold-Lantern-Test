@@ -1,0 +1,57 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="data:,"><title>Lumifold · Fener seçkisi</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:radial-gradient(ellipse at top,#192336,#080e1a 65%);color:#eeeee9;font:15px system-ui;max-width:530px;min-height:100dvh;padding:12px 16px 32px}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font:23px Georgia;color:#f7d99e}small,span{font:13px system-ui;color:#b7c3d7}progress{width:100%;height:5px;accent-color:#e7bc75}canvas{width:min(100%,36dvh);display:block;margin:10px auto;border-radius:12px}button,textarea{border:1px solid #ffffff27;background:#192337;border-radius:12px;font:inherit;color:inherit;padding:10px;min-height:42px;cursor:pointer}button{flex:1;touch-action:manipulation}button:disabled{opacity:.38}.gold,.on{background:#f2d29a;color:#241d16}textarea{width:100%;resize:vertical;margin:7px 0 12px;cursor:text}section{margin:13px 0}section div{margin-top:6px}#save{font-size:13px;margin-top:14px;width:100%}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:8;background:#080e1a}p{color:#f5c995}#notice{font-size:13px;text-align:center}h2{font:26px Georgia}
+</style>
+<header>Lumifold <span id="pos"></span></header><progress></progress>
+<main><canvas></canvas><nav><button id="mix">↻ Renkleri karıştır</button><button class="gold" id="play">▷ Bunu dene</button></nav><div id="form"></div><label>Ek yorum <small>· İsteğe bağlı</small><textarea rows="2" maxlength="2000"></textarea></label></main>
+<article hidden><h2>Seçim tamamlandı</h2>Teşekkürler! Yanıt dosyanı indirip anketi gönderen kişiyle paylaş.</article>
+<footer><button id="prev">‹ Geri</button><button class="gold" id="next">İleri ›</button></footer>
+<p id="notice"></p><button id="save">Yanıtları indir ↓</button><small>Yanıtların bu tarayıcıda saklanır. Otomatik gönderilmez.</small>
+<script src="motorlar.js"></script><script src="data.js"></script><script>
+const $=s=>document.querySelector(s),N=liste.length,key='lf123-v1',order=liste.map(t=>t.ad)
+for(let i=N-1;i;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+let db={order,i:0,yanit:{}},a,t
+try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
+function store(){try{localStorage.setItem(key,JSON.stringify(db))}catch{$('#notice').textContent='Tarayıcı kaydı kapalı. Yanıtlarını indir.'}}
+function color(h,s,l){
+ h=(h+720)%360;if(h>18&&h<83&&l<56)h=18
+ let f=n=>{let k=(n+h/30)%12;return Math.round(255*(l/100-s/100*Math.min(l/100,1-l/100)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}
+ return '#'+f(0)+f(8)+f(4)
+}
+function mix(){let h=Math.random()*360,d=(Math.random()<.5?-1:1)*(14+Math.random()*7)
+ a.renk=t.layers.map((_,j)=>{let l=64-j*48/(t.layers.length-1),u=h+j*d;return [color(u,54,l),color(u,53,l*.55)]});delete a.uyum;preview();questions();store()}
+function preview(){
+ window.sec={...base,ad:t.ad,katmanlar:t.layers,sira:t.layers.map((_,j)=>j).sort((i,j)=>Number(!!t.layers[i].cift)-Number(!!t.layers[j].cift)),rampa:a.renk,kagit:a.renk[0][0],sekil:t.sekil}
+ if(t.sekil==='kare')delete sec.sekil
+ const c=Kutu.ciz(structuredClone(sec),hedefKur(structuredClone(sec)),640,false),el=$('canvas');el.width=el.height=640;el.getContext('2d').drawImage(c,0,0,640,640)
+}
+let qs=[['guzel','Fener güzel mi?',0],['tatmin','Görsel tatmin',1],['zorluk','Çözüm zorluğu',1],['uyum','Renk uyumu',1],['benzer','Daha önce gördüğün fenerlerden birine benziyor mu?',0]]
+function questions(){
+ $('#form').replaceChildren()
+ for(let [k,label,scale] of qs){
+ if(!db.i&&k==='benzer')continue
+ let s=document.createElement('section');s.textContent=label
+ if(scale)s.innerHTML+='<small> · '+(k==='zorluk'?'1 kolay – 5 zor':'1 düşük – 5 yüksek')+'</small>'
+ let row=document.createElement('div');row.className='row'
+ for(let v of scale?[1,2,3,4,5,...(k==='zorluk'?['Denemedim']:[])]:['Evet','Hayır']){
+ let b=document.createElement('button');b.textContent=v;b.className=a[k]===v?'on':'';b.onclick=()=>{a[k]=v;store();questions();$('#notice').textContent=''};row.append(b)}
+ s.append(row);$('#form').append(s)}
+}
+function draw(){
+ let end=db.i===N;$('#pos').textContent=Math.min(db.i+1,N)+' / '+N;$('progress').value=db.i/N
+ $('main').hidden=$('#next').hidden=end;$('article').hidden=!end;$('#prev').disabled=!db.i;$('#notice').textContent='';window.scrollTo(0,0)
+ if(!end){t=liste.find(l=>l.ad===db.order[db.i]);a=db.yanit[t.ad]??={};$('textarea').value=a.yorum||'';$('#play').textContent=a.cozuldu?'? Tekrar dene':'? Bunu dene';if(!a.renk)mix();else{preview();questions()}$('#next').textContent=db.i===N-1?'Bitir':'İleri ›'}store()
+}
+$('textarea').oninput=e=>{a.yorum=e.target.value;store()}
+$('#mix').onclick=mix
+$('#next').onclick=()=>{let z=qs.find(([k])=>(db.i||k!=='benzer')&&!a[k]);if(z){$('#notice').textContent='Eksik yanıt · '+z[1];return}db.i++;draw()}
+$('#prev').onclick=()=>{db.i--;draw()}
+$('#save').onclick=()=>{let b=document.createElement('a');b.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));b.download='lumifold-anket.json';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),30000)}
+$('#play').onclick=()=>{let f=document.createElement('iframe');f.src='play.html';f.title='Feneri çöz';document.body.append(f);document.body.style.overflow='hidden';history.pushState({game:true},'','#dene');a.denedi=true;store()}
+function bitir(){a.cozuldu=true;store();$('#notice').textContent='Fener tamamland?!';$('#play').textContent='? Tekrar dene';kapat()}
+function kapat(){if(location.hash==='#dene')history.back();else closeGame()}
+function closeGame(){$('iframe')?.remove();document.body.style.overflow=''}
+window.onpopstate=closeGame
+if(location.hash)history.replaceState(null,'',location.pathname)
+draw()
+</script></html>
