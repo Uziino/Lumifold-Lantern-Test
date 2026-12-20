@@ -40,16 +40,16 @@ function questions(){
 function draw(){
  let end=db.i===N;$('#pos').textContent=Math.min(db.i+1,N)+' / '+N;$('progress').value=db.i/N
  $('main').hidden=$('#next').hidden=end;$('article').hidden=!end;$('#prev').disabled=!db.i;$('#notice').textContent='';window.scrollTo(0,0)
- if(!end){t=liste.find(l=>l.ad===db.order[db.i]);a=db.yanit[t.ad]??={};$('textarea').value=a.yorum||'';$('#play').textContent=a.cozuldu?'? Tekrar dene':'? Bunu dene';if(!a.renk)mix();else{preview();questions()}$('#next').textContent=db.i===N-1?'Bitir':'İleri ›'}store()
+ if(!end){t=liste.find(l=>l.ad===db.order[db.i]);a=db.yanit[t.ad]??={};$('textarea').value=a.yorum||'';$('#play').textContent=a.cozuldu?'↻ Tekrar dene':'▷ Bunu dene';if(!a.renk)mix();else{preview();questions()}$('#next').textContent=db.i===N-1?'Bitir':'İleri ›'}store()
 }
 $('textarea').oninput=e=>{a.yorum=e.target.value;store()}
 $('#mix').onclick=mix
 $('#next').onclick=()=>{let z=qs.find(([k])=>(db.i||k!=='benzer')&&!a[k]);if(z){$('#notice').textContent='Eksik yanıt · '+z[1];return}db.i++;draw()}
 $('#prev').onclick=()=>{db.i--;draw()}
 $('#save').onclick=()=>{let b=document.createElement('a');b.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));b.download='lumifold-anket.json';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),30000)}
-$('#play').onclick=()=>{let f=document.createElement('iframe');f.src='play.html';f.title='Feneri çöz';document.body.append(f);document.body.style.overflow='hidden';history.pushState({game:true},'','#dene');a.denedi=true;store()}
-function bitir(){a.cozuldu=true;store();$('#notice').textContent='Fener tamamland?!';$('#play').textContent='? Tekrar dene';kapat()}
-function kapat(){if(location.hash==='#dene')history.back();else closeGame()}
+$('#play').onclick=()=>{history.pushState({game:true},'','#dene');let f=document.createElement('iframe');f.src='play.html';f.title='Feneri çöz';document.body.append(f);document.body.style.overflow='hidden';a.denedi=true;store()}
+function bitir(){a.cozuldu=true;store();$('#notice').textContent='Fener tamamlandı!';$('#play').textContent='↻ Tekrar dene';kapat()}
+function kapat(){closeGame();if(location.hash==='#dene')history.replaceState(null,'',location.pathname+location.search)}
 function closeGame(){$('iframe')?.remove();document.body.style.overflow=''}
 window.onpopstate=closeGame
 if(location.hash)history.replaceState(null,'',location.pathname)
