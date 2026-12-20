@@ -6,12 +6,50 @@
 <main><div id="sahne" title="Sekme değiştirmek için dokun"><canvas></canvas><div id="kagitlar" hidden></div></div><div id="sekme" role="tablist"><button type="button" data-g="fener" role="tab">Fener</button><button type="button" data-g="kagit" role="tab">Kağıtlar</button></div><div id="ciftBilgi"></div><nav><button id="mix">↻ Renkleri karıştır</button><button class="gold" id="play">▷ Bunu dene</button></nav><div id="form"></div><label>Ek yorum <small>· İsteğe bağlı</small><textarea rows="2" maxlength="2000"></textarea></label></main>
 <article hidden><h2>Seçim tamamlandı</h2>Teşekkürler! Yanıt dosyanı indirip anketi gönderen kişiyle paylaş.</article>
 <footer><button id="prev">‹ Geri</button><button class="gold" id="next">İleri ›</button></footer>
-<p id="notice"></p><button id="save">Yanıtları indir ↓</button><small>Yanıtların bu tarayıcıda saklanır. Otomatik gönderilmez.</small>
-<script src="motorlar.js"></script><script src="data.js"></script><script>
+<p id="notice"></p><small id="sync"></small><button id="save">Yanıtları indir ↓</button><small id="storeNote">Yanıtların bu tarayıcıda saklanır. Otomatik gönderilmez.</small>
+<script src="config.js"></script><script src="motorlar.js"></script><script src="data.js"></script><script>
 const $=s=>document.querySelector(s),N=liste.length,key='lf123-v1',order=liste.map(t=>t.ad)
+const CFG=window.ANKET_CFG||{},API=(CFG.apiUrl||'').trim(),HAS_API=!!API
+const etiket=(new URLSearchParams(location.search).get('k')||'').trim().slice(0,60)||null
+const randId=()=>'lf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)
 for(let i=N-1;i;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-let db={order,i:0,yanit:{}},a,t,gor='fener',hedefler=[]
+let db={order,i:0,yanit:{},cid:randId(),kuyruk:[]},a,t,gor='fener',hedefler=[],flushing=false
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
+if(!db.cid)db.cid=randId()
+if(!Array.isArray(db.kuyruk))db.kuyruk=[]
+if(HAS_API)$('#storeNote').textContent='Yanıtların her "İleri"de otomatik gönderilir; çevrimdışıysan sırada bekler.'
+function setSync(m){if($('#sync'))$('#sync').textContent=m}
+function payload(ad,idx){
+ const y=db.yanit[ad]||{};return {
+  cihaz_id:db.cid,etiket,fener_ad:ad,sira_no:idx+1,onceki_fener:idx>0?db.order[idx-1]:null,
+  guzel:y.guzel,tatmin:Number(y.tatmin),zorluk:String(y.zorluk),uyum:Number(y.uyum),
+  benzer:idx>0?(y.benzer||null):null,yorum:(y.yorum||'').trim()||null,
+  denedi:!!y.denedi,cozuldu:!!y.cozuldu,renk:y.renk||null
+ }
+}
+async function postRow(row){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)})
+ if(!r.ok)return false
+ const j=await r.json().catch(()=>null)
+ return !!(j&&j.ok)
+}
+async function flush(){
+ if(!HAS_API||flushing||!db.kuyruk.length)return
+ flushing=true
+ try{
+  while(db.kuyruk.length){
+   const item=db.kuyruk[0]
+   try{if(await postRow(item)){db.kuyruk.shift();store()}else break}catch{break}
+  }
+  setSync(db.kuyruk.length?'Gönderim bekliyor ('+db.kuyruk.length+')':'Canlı gönderim aktif ✓')
+ }finally{flushing=false}
+}
+function enqueue(ad,idx){
+ if(!HAS_API)return
+ const row=payload(ad,idx)
+ if(!db.kuyruk.some(q=>q.fener_ad===ad))db.kuyruk.push(row)
+ store();flush()
+}
 function store(){try{localStorage.setItem(key,JSON.stringify(db))}catch{$('#notice').textContent='Tarayıcı kaydı kapalı. Yanıtlarını indir.'}}
 function color(h,s,l){
  h=(h+720)%360;if(h>18&&h<83&&l<56)h=18
@@ -72,7 +110,7 @@ $('#sahne').onclick=()=>{gor=gor==='fener'?'kagit':'fener';goruntu()}
 $('#sekme').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;gor=b.dataset.g;goruntu()}
 $('textarea').oninput=e=>{a.yorum=e.target.value;store()}
 $('#mix').onclick=mix
-$('#next').onclick=()=>{let z=qs.find(([k])=>(db.i||k!=='benzer')&&!a[k]);if(z){$('#notice').textContent='Eksik yanıt · '+z[1];return}db.i++;draw()}
+$('#next').onclick=()=>{let z=qs.find(([k])=>(db.i||k!=='benzer')&&!a[k]);if(z){$('#notice').textContent='Eksik yanıt · '+z[1];return}enqueue(t.ad,db.i);db.i++;draw()}
 $('#prev').onclick=()=>{db.i--;draw()}
 $('#save').onclick=()=>{let b=document.createElement('a');b.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));b.download='lumifold-anket.json';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),30000)}
 $('#play').onclick=()=>{history.pushState({game:true},'','#dene');let f=document.createElement('iframe');f.src='play.html';f.title='Feneri çöz';document.body.append(f);document.body.style.overflow='hidden';a.denedi=true;store()}
@@ -81,5 +119,6 @@ function kapat(){closeGame();if(location.hash==='#dene')history.replaceState(nul
 function closeGame(){$('iframe')?.remove();document.body.style.overflow=''}
 window.onpopstate=closeGame
 if(location.hash)history.replaceState(null,'',location.pathname)
-draw()
+window.addEventListener('online',flush)
+draw();if(HAS_API)flush()
 </script></html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Lumifold · Anket Paneli</title>
+<style>
+:root{--bg:#080e1a;--card:#121b2c;--card2:#19243a;--line:#ffffff22;--txt:#eeeee9;--muted:#a9b6cc;--gold:#f2d29a;--gold2:#f7d99e;--ok:#7fc99a;--bad:#e07a70;--warn:#e3b35c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#192336,#080e1a 65%);color:var(--txt);font:14px/1.4 system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;font-weight:600;color:var(--gold2);margin:0}
+button,input,select{font:inherit;color:inherit;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation}
+button:hover{border-color:#ffffff44}
+button:disabled{opacity:.4;cursor:default}
+.gold{background:var(--gold);color:#241d16;border-color:var(--gold);font-weight:600}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+header h1{font-size:22px}
+header .acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font:600 11.5px/1.2 system-ui;border:1px solid var(--line);background:var(--card2);color:var(--muted);white-space:nowrap}
+.pill.cift{border-color:#f2d29a88;color:var(--gold2);background:#231e18}
+.pill.ok{border-color:#7fc99a66;color:var(--ok)}
+.pill.bad{border-color:#e07a7066;color:var(--bad)}
+#loginBox{max-width:390px;margin:10vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
+#loginBox p{margin:0;color:var(--muted);font-size:13.5px}
+#loginBox label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+#loginBox input{width:100%}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.tabs button.sec{border-color:var(--gold);color:var(--gold2);background:#222c40}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.filters input[type=search]{grid-column:span 2}
+@media (max-width:520px){.filters input[type=search]{grid-column:span 1}}
+.chk{display:flex;align-items:center;gap:6px;padding:0 6px;color:var(--muted);font-size:13px;min-height:38px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:82px 1fr;gap:10px;cursor:pointer;transition:border-color .15s}
+.fcard:hover{border-color:#f2d29a88}
+.fcard canvas{width:82px;height:82px;border-radius:10px;background:#0a101b;display:block}
+.fcard .top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.fcard .name{font:600 15px Georgia,serif;color:var(--txt)}
+.fcard .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;text-align:center}
+.fcard .m{background:var(--card2);border-radius:8px;padding:4px 2px}
+.fcard .m b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+.fcard .m small{display:block;font-size:10px;color:var(--muted)}
+.feed{display:grid;gap:8px}
+.vrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.vrow .head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.vrow .scores{display:flex;flex-wrap:wrap;gap:6px}
+.vrow .cmt{background:#0d1422;border:1px solid #ffffff14;border-radius:8px;padding:7px 9px;color:#e6e9ef;white-space:pre-wrap;word-break:break-word}
+.swatches{display:flex;gap:3px;align-items:center}
+.swatches i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #ffffff33}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(4,8,15,.82);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+#modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:92dvh;overflow:auto;padding:14px;display:grid;gap:12px}
+#modal .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dtop{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start}
+@media (max-width:640px){.dtop{grid-template-columns:1fr}}
+#dsahne{position:relative;width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:12px;overflow:hidden;background:#0e1522;cursor:pointer;container-type:size;user-select:none}
+#dsahne canvas{width:100%;height:100%;display:block}
+#dkagit{position:absolute;inset:0;padding:8px;display:grid;gap:6px;background:#101826;align-content:center;overflow:auto}
+#dkagit[hidden]{display:none!important}
+#dkagit figure{margin:0;text-align:center;font:10.5px/1.2 system-ui;color:var(--muted)}
+#dkagit figure.cift{color:var(--gold2);font-weight:600}
+#dkagit svg{width:100%;height:calc((100cqh - 16px - (var(--sat) - 1)*6px)/var(--sat) - 14px);display:block}
+.dtab{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.dtab button{min-height:32px;padding:4px 10px;font-size:12.5px}
+.dtab button.sec{border-color:var(--gold);color:var(--gold2);background:#222c40}
+.barWrap{display:grid;gap:6px}
+.barGrp{background:var(--card2);border-radius:10px;padding:8px 10px}
+.barGrp h4{margin:0 0 5px;font-size:12.5px;color:var(--gold2)}
+.barRow{display:grid;grid-template-columns:68px 1fr 28px;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin:2px 0}
+.barRow .tr{height:8px;background:#0b1220;border-radius:99px;overflow:hidden}
+.barRow .tr i{display:block;height:100%;background:var(--gold)}
+.empty{text-align:center;color:var(--muted);padding:26px 12px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.muted{color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginBox" hidden>
+    <h1>Lumifold · Panel</h1>
+    <p id="cfgWarn" hidden class="err">Apps Script URL ayarı henüz girilmedi (<code>config.js</code>).</p>
+    <p>Anket yanıtlarını incelemek için panel şifreni gir.</p>
+    <form id="loginForm" style="display:grid;gap:10px">
+      <label>Panel şifresi<input id="pass" type="password" autocomplete="current-password" required></label>
+      <div class="err" id="loginErr"></div>
+      <button class="gold" type="submit" id="loginBtn">Giriş yap</button>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <div>
+        <h1>Lumifold · Anket Paneli</h1>
+        <div class="muted" id="status">Yükleniyor…</div>
+      </div>
+      <div class="acts">
+        <button id="refreshBtn">↻ Yenile</button>
+        <button id="autoBtn">Canlı: Kapalı</button>
+        <button id="csvBtn">CSV</button>
+        <button id="jsonBtn">JSON</button>
+        <button id="logoutBtn">Çıkış</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="tabs">
+      <button data-tab="fenerler" class="sec">Fenerler</button>
+      <button data-tab="akis">Son oylar</button>
+    </div>
+
+    <div class="filters">
+      <input id="q" type="search" placeholder="Fener kodu veya yorum ara…">
+      <select id="fSekil">
+        <option value="">Şekil: Tümü</option>
+        <option value="kare">Kare</option>
+        <option value="altigen">Altıgen</option>
+        <option value="ucgen">Üçgen</option>
+      </select>
+      <select id="fCift">
+        <option value="">Kesim: Tümü</option>
+        <option value="cift">Çift kesik</option>
+        <option value="tek">Tek kesik</option>
+      </select>
+      <select id="fEtiket"><option value="">Etiket: Tümü</option></select>
+      <select id="fSort">
+        <option value="oy">Sıra: Oy sayısı</option>
+        <option value="guzel">Sıra: Güzel %</option>
+        <option value="tatmin">Sıra: Tatmin</option>
+        <option value="zorluk">Sıra: Zorluk</option>
+        <option value="uyum">Sıra: Renk uyumu</option>
+        <option value="benzer">Sıra: Benzer %</option>
+        <option value="ad">Sıra: Fener kodu</option>
+      </select>
+      <label class="chk"><input id="fYorum" type="checkbox"> Sadece yorumlu</label>
+    </div>
+
+    <div id="viewFenerler" class="grid"></div>
+    <div id="viewAkis" class="feed" hidden></div>
+  </div>
+</div>
+
+<div id="modal" hidden>
+  <div class="box">
+    <div class="mhead">
+      <div><h2 id="mTitle"></h2><div class="muted" id="mSub"></div></div>
+      <button id="mClose">✕ Kapat</button>
+    </div>
+    <div class="dtop">
+      <div>
+        <div id="dsahne" title="Sekme değiştirmek için dokun"><canvas id="dcv"></canvas><div id="dkagit" hidden></div></div>
+        <div class="dtab"><button data-dg="fener" class="sec">Fener</button><button data-dg="kagit">Kağıtlar</button></div>
+      </div>
+      <div class="barWrap" id="mBars"></div>
+    </div>
+    <h3>Gelen oylar ve yorumlar</h3>
+    <div id="mVotes" class="feed"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="motorlar.js"></script>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s)
+const CFG=window.ANKET_CFG||{},API=(CFG.apiUrl||'').trim()
+const AUTH_KEY='lf-panel-key'
+const BY_AD=new Map(liste.map(x=>[x.ad,x]))
+let panelKey=null,rows=[],tab='fenerler',autoTimer=null,activeFener=null,dgor='fener',dhedef=[]
+
+function loadAuth(){try{panelKey=localStorage.getItem(AUTH_KEY)||null}catch{panelKey=null}}
+function saveAuth(k){panelKey=k;try{if(k)localStorage.setItem(AUTH_KEY,k);else localStorage.removeItem(AUTH_KEY)}catch{}}
+async function fetchRows(testKey){
+ const k=testKey||panelKey;if(!k){showLogin();return false}
+ $('#status').textContent='Veri alınıyor…'
+ const url=API+(API.includes('?')?'&':'?')+'key='+encodeURIComponent(k)
+ const r=await fetch(url)
+ if(!r.ok){$('#status').textContent='Hata: HTTP '+r.status;return false}
+ const j=await r.json().catch(()=>({}))
+ if(!j.ok){
+  if(j.error==='yetkisiz'){saveAuth(null);showLogin();return false}
+  $('#status').textContent='Hata: '+(j.error||'bilinmeyen')
+  return false
+ }
+ rows=Array.isArray(j.rows)?j.rows:[]
+ $('#status').textContent='Son güncelleme: '+new Date().toLocaleTimeString('tr-TR')+' · '+rows.length+' oy'
+ buildEtiketFilter();render()
+ return true
+}
+
+function showLogin(){
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('#autoBtn').textContent='Canlı: Kapalı'}
+ $('#app').hidden=true;$('#loginBox').hidden=false
+ if(!API){$('#cfgWarn').hidden=false;$('#loginBtn').disabled=true}
+}
+function showApp(){$('#loginBox').hidden=true;$('#app').hidden=false;fetchRows()}
+
+const siraOf=t=>t.layers.map((_,j)=>j).sort((i,j)=>Number(!!t.layers[i].cift)-Number(!!t.layers[j].cift))
+function defaultColors(t){
+ const h=(Array.from(t.ad).reduce((a,c)=>a*31+c.charCodeAt(0),7)%360)
+ const col=(hu,s,l)=>{hu=(hu+720)%360;if(hu>18&&hu<83&&l<56)hu=18;const f=n=>{const k=(n+hu/30)%12;return Math.round(255*(l/100-s/100*Math.min(l/100,1-l/100)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+ return t.layers.map((_,j)=>{const l=64-j*48/Math.max(1,t.layers.length-1),u=h+j*17;return [col(u,54,l),col(u,53,l*.55)]})
+}
+const thumbCache=new Map()
+function drawLantern(canvas,t,renk,size){
+ const sec={...base,ad:t.ad,katmanlar:t.layers,sira:siraOf(t),rampa:renk||defaultColors(t),kagit:(renk||defaultColors(t))[0][0],sekil:t.sekil}
+ if(t.sekil==='kare')delete sec.sekil
+ const h=hedefKur(structuredClone(sec))
+ const c=Kutu.ciz(structuredClone(sec),h,size,false)
+ canvas.width=canvas.height=size;canvas.getContext('2d').drawImage(c,0,0,size,size)
+ return {sec,h}
+}
+const NK={x:d=>[[d,-80],[d,80]],y:d=>[[-80,d],[80,d]],f:d=>[[d-80,-80],[d+80,80]],t:d=>[[d+80,-80],[d-80,80]],u:d=>[[-80,d+160],[80,d-160]],v:d=>[[d+160,-80],[d-160,80]]}
+function kagitCizgileri(h,sekil){
+ const kat=h.bil?[...(h.bil[0].katlar||[]),...(h.bil[1].katlar||[])]:(h.katlar||[])
+ if(!kat.length)return []
+ const sg=sekil&&sekil!=='kare'&&window.SekilGeo?window.SekilGeo.al(sekil):null
+ if(sg&&!sg.id)return kat.map(([tip,d])=>{const f=NK[tip];if(!f)return null;return f(Number(d)).map(z=>sg.b(z))}).filter(Boolean)
+ return kat.map(([tip,d])=>{const c=Number(d);if(tip==='x')return [[c,0],[c,24]];if(tip==='y')return [[0,c],[24,c]];if(tip==='f')return c>=0?[[c,0],[24,24-c]]:[[0,-c],[24+c,24]];return c<=24?[[c,0],[0,c]]:[[c-24,24],[24,c-24]]})
+}
+function kagitSvg(h,sekil,pos){
+ const d=P=>'M'+P.map(z=>z[0].toFixed(2)+' '+z[1].toFixed(2)).join('L')+'Z',P=h.kagit||[[0,0],[24,0],[24,24],[0,24]],c='dp'+pos
+ const lines=kagitCizgileri(h,sekil)
+ return '<svg viewBox="-.4 -.4 24.8 24.8"><clipPath id="'+c+'"><path d="'+d(P)+'"/></clipPath><path d="'+d(P)+'" fill="#e6c594"/><path d="'+h.pencereler.map(d).join('')+'" fill="#120c10" fill-rule="evenodd"/><g clip-path="url(#'+c+')" stroke="#9a5a2c" stroke-width=".22" stroke-dasharray=".6 .6">'+lines.map(z=>'<line x1="'+z[0][0].toFixed(2)+'" y1="'+z[0][1].toFixed(2)+'" x2="'+z[1][0].toFixed(2)+'" y2="'+z[1][1].toFixed(2)+'"/>').join('')+'</g></svg>'
+}
+
+function buildEtiketFilter(){
+ const sel=$('#fEtiket'),cur=sel.value
+ const set=[...new Set(rows.map(r=>r.etiket).filter(Boolean))].sort()
+ sel.innerHTML='<option value="">Etiket: Tümü</option>'+set.map(e=>'<option value="'+esc(e)+'">'+esc(e)+'</option>').join('')
+ sel.value=set.includes(cur)?cur:''
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
+const fmt=n=>n==null?'–':n.toFixed(1)
+
+function filteredRows(){
+ const q=$('#q').value.trim().toLowerCase(),sk=$('#fSekil').value,cf=$('#fCift').value,et=$('#fEtiket').value,ym=$('#fYorum').checked
+ return rows.filter(r=>{
+  const t=BY_AD.get(r.fener_ad)
+  if(sk&&(!t||t.sekil!==sk))return false
+  if(cf==='cift'&&(!t||!(t.cift||[]).length))return false
+  if(cf==='tek'&&(!t||(t.cift||[]).length))return false
+  if(et&&r.etiket!==et)return false
+  if(ym&&!(r.yorum||'').trim())return false
+  if(q&&!(r.fener_ad.toLowerCase().includes(q)||(r.yorum||'').toLowerCase().includes(q)))return false
+  return true
+ })
+}
+
+function render(){
+ const fr=filteredRows()
+ const uniqC=new Set(fr.map(r=>r.cihaz_id)).size
+ const uniqF=new Set(fr.map(r=>r.fener_ad)).size
+ const tAvg=avg(fr.map(r=>Number(r.tatmin)))
+ const gPct=fr.length?Math.round(100*fr.filter(r=>r.guzel==='Evet').length/fr.length):null
+ const cmts=fr.filter(r=>(r.yorum||'').trim()).length
+ $('#kpis').innerHTML=[
+  [fr.length,'Toplam oy'],[uniqC,'Katılımcı'],[uniqF+' / '+liste.length,'Oylanan fener'],
+  [gPct==null?'–':'%'+gPct,'Güzel oranı'],[fmt(tAvg),'Ort. tatmin'],[cmts,'Yorum']
+ ].map(([b,s])=>'<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>').join('')
+
+ const byF=new Map()
+ for(const r of fr){if(!byF.has(r.fener_ad))byF.set(r.fener_ad,[]);byF.get(r.fener_ad).push(r)}
+ const q=$('#q').value.trim().toLowerCase(),sk=$('#fSekil').value,cf=$('#fCift').value,ym=$('#fYorum').checked,et=$('#fEtiket').value
+ const items=liste.filter(t=>{
+  if(sk&&t.sekil!==sk)return false
+  if(cf==='cift'&&!(t.cift||[]).length)return false
+  if(cf==='tek'&&(t.cift||[]).length)return false
+  const vs=byF.get(t.ad)||[]
+  if((et||ym||q)&&!vs.length&&!(q&&t.ad.toLowerCase().includes(q)))return false
+  return true
+ }).map(t=>{
+  const vs=byF.get(t.ad)||[]
+  const numZ=vs.filter(v=>v.zorluk!=='Denemedim').map(v=>Number(v.zorluk))
+  const bz=vs.filter(v=>v.benzer!=null)
+  return {
+   t,vs,oy:vs.length,
+   guzel:vs.length?Math.round(100*vs.filter(v=>v.guzel==='Evet').length/vs.length):null,
+   tatmin:avg(vs.map(v=>Number(v.tatmin))),
+   zorluk:avg(numZ),
+   uyum:avg(vs.map(v=>Number(v.uyum))),
+   benzer:bz.length?Math.round(100*bz.filter(v=>v.benzer==='Evet').length/bz.length):null,
+   yorum:vs.filter(v=>(v.yorum||'').trim()).length
+  }
+ })
+ const sortKey=$('#fSort').value
+ items.sort((a,b)=>{
+  if(sortKey==='ad')return a.t.ad.localeCompare(b.t.ad)
+  const av=a[sortKey]??-1,bv=b[sortKey]??-1
+  return bv-av||b.oy-a.oy||a.t.ad.localeCompare(b.t.ad)
+ })
+
+ const vf=$('#viewFenerler')
+ if(!items.length)vf.innerHTML='<div class="empty">Filtreye uyan fener yok.</div>'
+ else{
+  vf.innerHTML=items.map(it=>{
+   const cfLen=(it.t.cift||[]).length
+   return '<div class="fcard" data-ad="'+esc(it.t.ad)+'"><canvas width="164" height="164" data-cv="'+esc(it.t.ad)+'"></canvas><div><div class="top"><span class="name">'+esc(it.t.ad)+'</span><span class="pill">'+esc(it.t.sekil)+'</span></div><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill">'+it.oy+' oy</span>'+(cfLen?'<span class="pill cift">Çift · '+cfLen+'/'+it.t.layers.length+'</span>':'')+(it.yorum?'<span class="pill ok">'+it.yorum+' yorum</span>':'')+'</div><div class="metrics"><div class="m"><b>'+(it.guzel==null?'–':'%'+it.guzel)+'</b><small>Güzel</small></div><div class="m"><b>'+fmt(it.tatmin)+'</b><small>Tatmin</small></div><div class="m"><b>'+fmt(it.zorluk)+'</b><small>Zorluk</small></div><div class="m"><b>'+fmt(it.uyum)+'</b><small>Uyum</small></div></div></div></div>'
+  }).join('')
+  vf.querySelectorAll('canvas[data-cv]').forEach(cv=>{
+   const ad=cv.dataset.cv
+   if(!thumbCache.has(ad)){const tmp=document.createElement('canvas');drawLantern(tmp,BY_AD.get(ad),null,164);thumbCache.set(ad,tmp)}
+   cv.getContext('2d').drawImage(thumbCache.get(ad),0,0,164,164)
+  })
+ }
+
+ const va=$('#viewAkis')
+ if(!fr.length)va.innerHTML='<div class="empty">Henüz oy yok.</div>'
+ else va.innerHTML=fr.slice(0,200).map(v=>voteHtml(v,true)).join('')
+}
+
+function voteHtml(v,withFener){
+ const sw=Array.isArray(v.renk)?'<span class="swatches">'+v.renk.map(p=>'<i style="background:'+esc(p[0])+'" title="'+esc(p[0])+'"></i>').join('')+'</span>':''
+ return '<div class="vrow"><div class="head"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+(withFener?'<button style="min-height:28px;padding:2px 9px;font-weight:600" data-open="'+esc(v.fener_ad)+'">'+esc(v.fener_ad)+'</button>':'')+'<span class="pill '+(v.guzel==='Evet'?'ok':'bad')+'">'+esc(v.guzel)+'</span>'+(v.denedi?'<span class="pill">Denedi</span>':'')+(v.cozuldu?'<span class="pill ok">Çözdü</span>':'')+(v.etiket?'<span class="pill cift">'+esc(v.etiket)+'</span>':'')+sw+'</div><span class="muted">'+new Date(v.created_at).toLocaleString('tr-TR')+'</span></div><div class="scores"><span class="pill">Tatmin: '+v.tatmin+'</span><span class="pill">Zorluk: '+esc(v.zorluk)+'</span><span class="pill">Uyum: '+v.uyum+'</span>'+(v.benzer?'<span class="pill">Benzer: '+esc(v.benzer)+'</span>':'')+'<span class="pill">Sıra: '+v.sira_no+'</span></div>'+(v.yorum?'<div class="cmt">'+esc(v.yorum)+'</div>':'')+'</div>'
+}
+
+function barGroup(title,labels,counts){
+ const max=Math.max(1,...counts)
+ return '<div class="barGrp"><h4>'+title+'</h4>'+labels.map((lb,i)=>'<div class="barRow"><span>'+lb+'</span><div class="tr"><i style="width:'+Math.round(counts[i]/max*100)+'%"></i></div><span>'+counts[i]+'</span></div>').join('')+'</div>'
+}
+function updateDetailView(){
+ const cv=$('#dcv'),k=$('#dkagit')
+ document.querySelectorAll('.dtab button').forEach(b=>b.classList.toggle('sec',b.dataset.dg===dgor))
+ cv.hidden=dgor!=='fener';k.hidden=dgor!=='kagit'
+ if(dgor==='kagit'&&activeFener){
+  const sira=siraOf(activeFener),n=sira.length,sut=n<=1?1:n<=4?2:3
+  k.style.gridTemplateColumns='repeat('+sut+',1fr)';k.style.setProperty('--sat',Math.ceil(n/sut))
+  k.innerHTML=sira.map((idx,pos)=>{const h=dhedef[idx],c=!!h.bil;return '<figure'+(c?' class="cift"':'')+'>'+kagitSvg(h,activeFener.sekil,pos)+(pos+1)+'. kağıt'+(c?' · çift kesik':'')+'</figure>'}).join('')
+ }
+}
+function openModal(ad,sampleColor){
+ const t=BY_AD.get(ad);if(!t)return
+ activeFener=t;dgor='fener'
+ const vs=filteredRows().filter(r=>r.fener_ad===ad)
+ const cift=t.cift||[]
+ $('#mTitle').textContent=t.ad+' ('+t.sekil+')'
+ $('#mSub').textContent=vs.length+' oy · '+t.layers.length+' katman'+(cift.length?' · Çift kesik: '+cift.map(n=>n+'.').join(', '):' · Tek kesik')
+ const res=drawLantern($('#dcv'),t,sampleColor||vs.find(v=>Array.isArray(v.renk))?.renk||null,480)
+ dhedef=res.h;updateDetailView()
+ const c1=[0,0,0,0,0],c2=[0,0,0,0,0,0],c3=[0,0,0,0,0]
+ for(const v of vs){
+  c1[Number(v.tatmin)-1]++
+  if(v.zorluk==='Denemedim')c2[5]++;else c2[Number(v.zorluk)-1]++
+  c3[Number(v.uyum)-1]++
+ }
+ $('#mBars').innerHTML=barGroup('Görsel tatmin',['1','2','3','4','5'],c1)+barGroup('Çözüm zorluğu',['1','2','3','4','5','Denemedim'],c2)+barGroup('Renk uyumu',['1','2','3','4','5'],c3)
+ $('#mVotes').innerHTML=vs.length?vs.map(v=>voteHtml(v,false)).join(''):'<div class="empty">Bu fener için filtreye uyan oy yok.</div>'
+ $('#modal').hidden=false
+}
+
+function download(name,content,mime){
+ const b=document.createElement('a');b.href=URL.createObjectURL(new Blob([content],{type:mime}));b.download=name;b.click();setTimeout(()=>URL.revokeObjectURL(b.href),20000)
+}
+function exportCsv(){
+ const cols=['created_at','cihaz_id','etiket','fener_ad','sira_no','onceki_fener','guzel','tatmin','zorluk','uyum','benzer','denedi','cozuldu','yorum']
+ const escC=v=>'"'+String(v??'').replace(/"/g,'""')+'"'
+ const csv=[cols.join(','),...filteredRows().map(r=>cols.map(c=>escC(r[c])).join(','))].join('\r\n')
+ download('lumifold-anket-yanitlar.csv',csv,'text/csv;charset=utf-8')
+}
+
+$('#loginForm').onsubmit=async e=>{
+ e.preventDefault();$('#loginErr').textContent='';$('#loginBtn').disabled=true
+ try{
+  const k=$('#pass').value
+  const ok=await fetchRows(k)
+  if(ok){saveAuth(k);$('#loginBox').hidden=true;$('#app').hidden=false}
+  else{$('#loginErr').textContent='Şifre hatalı veya bağlantı kurulamadı.'}
+ }
+ catch(err){$('#loginErr').textContent=err.message||'Bağlantı hatası'}
+ finally{$('#loginBtn').disabled=false}
+}
+$('#logoutBtn').onclick=()=>{saveAuth(null);showLogin()}
+$('#refreshBtn').onclick=()=>fetchRows()
+$('#autoBtn').onclick=()=>{
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('#autoBtn').textContent='Canlı: Kapalı'}
+ else{autoTimer=setInterval(()=>fetchRows(),15000);$('#autoBtn').textContent='Canlı: Açık (15 sn)'}
+}
+$('#csvBtn').onclick=exportCsv
+$('#jsonBtn').onclick=()=>download('lumifold-anket-yanitlar.json',JSON.stringify(filteredRows(),null,2),'application/json')
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ tab=b.dataset.tab
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('sec',x===b))
+ $('#viewFenerler').hidden=tab!=='fenerler';$('#viewAkis').hidden=tab!=='akis'
+})
+;['q','fSekil','fCift','fEtiket','fSort','fYorum'].forEach(id=>{$('#'+id).addEventListener('input',render);$('#'+id).addEventListener('change',render)})
+$('#viewFenerler').onclick=e=>{const c=e.target.closest('.fcard');if(c)openModal(c.dataset.ad)}
+$('#viewAkis').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openModal(b.dataset.open)}
+$('#mClose').onclick=()=>$('#modal').hidden=true
+$('#modal').onclick=e=>{if(e.target===$('#modal'))$('#modal').hidden=true}
+$('#dsahne').onclick=()=>{dgor=dgor==='fener'?'kagit':'fener';updateDetailView()}
+document.querySelectorAll('.dtab button').forEach(b=>b.onclick=()=>{dgor=b.dataset.dg;updateDetailView()})
+
+loadAuth()
+if(!API||!panelKey)showLogin();else showApp()
+</script>
+</body>
+</html>
